@@ -2,7 +2,7 @@
 
 Eine offene Familienbudget-App, bei der der Betreiber keine Finanzdaten lesen kann.
 
-**Stand:** Konzeptphase. Hier gibt es noch keine lauffähige App.
+**Stand:** Fundament. Es gibt ein Gerüst, noch keine Funktion.
 
 Das Projekt ist nicht kommerziell. Es soll zeigen, wie man mit KI-Agenten eine App sauber entwickelt, prüft und betreibt. Es gibt keinen zugesicherten Support.
 
