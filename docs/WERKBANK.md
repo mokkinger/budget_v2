@@ -21,22 +21,25 @@ git worktree add --detach ../budget_v2-review origin/main
 
 ## Review auslösen
 
-In einem normalen Terminal im Review-Ordner den Stand holen, `<nr>` ist die Nummer des Pull Requests:
+Der Review-Ordner bleibt auf `main`. Der Pull Request wird dort nie ausgecheckt, weil `agy` die Regeln aus dem Ordner lädt und sonst die geänderten Regeln des Pull Requests befolgen würde.
 
 ```bash
 cd ~/Projects/budget_v2-review
-gh pr checkout <nr> --detach
+git fetch origin
+git checkout --detach origin/main
+agy
 ```
 
-Dann `agy` neu starten und eingeben:
+Dann eingeben, `<nr>` ist die Nummer des Pull Requests:
 
 ```
-Lies REVIEW.md und AGENTS.md von origin/main. Reviewe Pull Request <nr> gegen origin/main.
+Lies REVIEW.md und AGENTS.md. Reviewe Pull Request <nr> gegen origin/main, ohne ihn auszuchecken.
 ```
 
-Die Rückfragen von `agy` zu Befehlen eingeschaltet lassen. `--dangerously-skip-permissions` wird nicht verwendet.
+Die Rückfragen von `agy` zu Befehlen eingeschaltet lassen und `gh` nie dauerhaft erlauben. `--dangerously-skip-permissions` wird nicht verwendet.
 
 ## Grenzen
 
 - Das Review läuft von Hand. GitHub erzwingt es noch nicht.
+- Alle Werkzeuge nutzen noch die `gh`-Anmeldung des Maintainers, also mit Administratorrechten. Eine eigene Identität für Agenten folgt (ERL-175).
 - Später läuft es als Pflicht-Check in der CI. Dafür braucht es einen API-Schlüssel, der Geld kosten kann.

@@ -26,11 +26,11 @@ if command -v gh >/dev/null 2>&1; then
   fi
 fi
 
-review_dir="$(cd "$(dirname "$0")/.." && pwd)-review"
-if [ -d "$review_dir" ]; then
+review_dir="$(cd "$(dirname "$0")/../.." && pwd)/budget_v2-review"
+if [ -e "$review_dir/.git" ]; then
   printf 'ok      Review-Ordner\n'
 else
-  printf 'FEHLT   Review-Ordner: git worktree add --detach ../%s origin/main\n' "$(basename "$review_dir")"
+  printf 'FEHLT   Review-Ordner: git worktree add --detach ../budget_v2-review origin/main\n'
   missing=1
 fi
 
