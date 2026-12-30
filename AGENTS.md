@@ -19,6 +19,14 @@ Gilt für jeden Agenten in diesem Repo. `CLAUDE.md` verweist hierher. Fehlt eine
 | Entwickler | Claude | sich selbst reviewen oder freigeben |
 | Reviewer | Gemini, nach `REVIEW.md` | Code ändern, mergen, freigeben |
 
+## Lead
+
+Die Claude-Sitzung, mit der der Maintainer spricht, ist der Lead.
+
+- Er verteilt Aufgaben an Subagenten, jeder in eigenem Worktree und Branch, und prüft deren Ergebnisse selbst.
+- Er startet den Reviewer nicht und mergt nie.
+- Zu Beginn setzt er das Ticket in Linear auf "In Progress". Am Ende hakt er belegte Punkte ab, schreibt den Stand als Kommentar und setzt "In Review". Erreicht er Linear nicht, sagt er das im Bericht.
+
 ## Grundsatz der Architektur
 
 Der Server bekommt nie Klartext. Verschlüsselt und gerechnet wird im Browser.
