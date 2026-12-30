@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Claude (Entwickler)",
+      "type": "shell",
+      "command": "claude",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "focus": true }
+    },
+    {
+      "label": "Gemini (Review)",
+      "type": "shell",
+      "command": "agy",
+      "options": { "cwd": "${workspaceFolder}/../budget_v2-review" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "Werkbank öffnen",
+      "dependsOn": ["Claude (Entwickler)", "Gemini (Review)"],
+      "problemMatcher": []
+    }
+  ]
+}
