@@ -19,4 +19,6 @@ health=$(get /api/health)
 has "$health" '"ok":true' || { echo "Server oder Datenbank antworten nicht."; exit 1; }
 page=$(get /)
 has "$page" 'id="root"' || { echo "Startseite fehlt."; exit 1; }
+headers=$(curl -fsSI --max-time 10 "$url/")
+has "${headers,,}" "content-security-policy:" || { echo "Security-Header fehlen auf der Startseite."; exit 1; }
 echo "Funktionstest bestanden: $url"
