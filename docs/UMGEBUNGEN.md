@@ -19,21 +19,21 @@ Die Testumgebung ist öffentlich. Dort werden nur erfundene Daten verwendet.
 | Auslöser | Ziel | Freigabe |
 | --- | --- | --- |
 | Merge nach `main` | Test | keine |
-| veröffentlichtes Release `v*` | Produktion | Mark, in GitHub Actions |
+| Actions, "Ausrollen", "Run workflow" auf `main`, mit Version | Produktion | Mark, in GitHub Actions |
 
-Vor jedem Ausrollen laufen alle Prüfungen, danach der Funktionstest (`scripts/smoke.sh`). Die Änderungsliste erzeugt GitHub beim Release ("Generate release notes"). Alles läuft auf Runnern von GitHub.
+Vor jedem Ausrollen laufen alle Prüfungen, danach der Funktionstest (`scripts/smoke.sh`). Nach Produktion geht nur der Stand, der gerade auf Test läuft. Nach erfolgreichem Ausrollen legt der Workflow Tag und Release mit Änderungsliste an. Alles läuft auf Runnern von GitHub.
 
-Zurückrollen: `wrangler rollback --env <test|production>` setzt nur den Worker zurück, nicht die Datenbank.
+Schlägt der Funktionstest fehl, bleibt die neue Version live. Zurückrollen von Hand: `wrangler rollback --env <test|production>`. Das setzt nur den Worker zurück, nicht die Datenbank.
 
 ## Einrichtung (einmalig)
 
 1. Produktions-Worker anlegen, auf dem Mac: `pnpm build`, dann `pnpm --filter @budget/server exec wrangler deploy --env production`.
 2. Cloudflare: zwei API-Tokens, je einer mit der Rolle Editor nur für `budget-v2-test` beziehungsweise `budget-v2`. Kein Token für alle Worker.
-3. GitHub, Settings, Environments:
-   - `test`: Deployment branches and tags: nur `main`. Secret `CLOUDFLARE_API_TOKEN` (Test-Token).
-   - `production`: Required reviewers: Mark. Deployment branches and tags: nur Tags `v*`. Secret `CLOUDFLARE_API_TOKEN` (Produktions-Token).
+3. GitHub, Settings, Environments, vor dem ersten Merge. Bei beiden: Deployment branches and tags nur `main`.
+   - `test`: Secret `CLOUDFLARE_API_TOKEN` (Test-Token).
+   - `production`: Required reviewers: Mark. "Allow administrators to bypass" aus. "Prevent self-review" aus, solange es nur ein Konto gibt. Secret `CLOUDFLARE_API_TOKEN` (Produktions-Token).
 
-Die Tokens gehören nur in die Environment-Secrets, nie ins Repo oder in einen Chat.
+Die Tokens gehören nur in die Environment-Secrets, nie ins Repo, nie als Repository-Secret, nie in einen Chat.
 
 Grenze bis ERL-175: Agenten, die mit Marks GitHub-Anmeldung arbeiten, könnten die Freigabe technisch selbst erteilen.
 

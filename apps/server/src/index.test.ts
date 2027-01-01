@@ -24,4 +24,9 @@ describe('GET /api/env', () => {
     const res = await app.request('/api/env', {}, { ENVIRONMENT: 'test', VERSION: 'abc' })
     expect(await res.json()).toEqual({ environment: 'test', version: 'abc' })
   })
+
+  it('meldet ohne Version null', async () => {
+    const res = await app.request('/api/env', {}, { ENVIRONMENT: 'local' })
+    expect(await res.json()).toEqual({ environment: 'local', version: null })
+  })
 })
