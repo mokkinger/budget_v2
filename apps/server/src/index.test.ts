@@ -18,3 +18,10 @@ describe('GET /api/health', () => {
     expect(await res.text()).not.toContain('geheim')
   })
 })
+
+describe('GET /api/env', () => {
+  it('nennt die Umgebung', async () => {
+    const res = await app.request('/api/env', {}, { ENVIRONMENT: 'test' })
+    expect(await res.json()).toEqual({ environment: 'test' })
+  })
+})

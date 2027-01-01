@@ -23,6 +23,10 @@ Das Projekt ist nicht kommerziell. Es soll zeigen, wie man mit KI-Agenten eine A
 
 Noch keine. Bis eine gesetzt ist, sind alle Rechte vorbehalten.
 
+## Umgebungen
+
+Test und Produktion: [docs/UMGEBUNGEN.md](docs/UMGEBUNGEN.md).
+
 ## Lokal starten
 
 Braucht Node ab 22.19 und pnpm.

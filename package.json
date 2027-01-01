@@ -10,7 +10,8 @@
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
-    "build": "pnpm -r build",
+    "build": "pnpm --filter @budget/web build && pnpm -r --filter \"!@budget/web\" build",
+    "deploy:test": "pnpm build && pnpm --filter @budget/server exec wrangler deploy --env test",
     "e2e": "playwright test"
   },
   "devDependencies": {
