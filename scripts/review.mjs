@@ -5,9 +5,11 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const { REPO, PR, READ_TOKEN, POST_TOKEN, GEMINI_API_KEY } = process.env
+const { REPO, HEAD_SHA, READ_TOKEN, POST_TOKEN, GEMINI_API_KEY } = process.env
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+const GEMINI_FALLBACK = 'gemini-3.6-flash'
 const LIMIT = 300_000
+let usedModel = 'sonnet'
 
 async function gh(path, { token = READ_TOKEN, accept = 'application/vnd.github+json', body } = {}) {
   const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
@@ -19,24 +21,54 @@ async function gh(path, { token = READ_TOKEN, accept = 'application/vnd.github+j
   return accept.endsWith('raw+json') || accept.endsWith('diff') ? res.text() : res.json()
 }
 
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
+
+// Überlastung (429, 500, 503) ist beim Free Tier normal: warten, dann auf das ältere Flash-Modell ausweichen.
 async function gemini(system, text) {
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text }] }],
-      }),
-    },
-  )
-  const data = await res.json()
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${data.error?.message}`)
-  return (data.candidates?.[0]?.content?.parts ?? [])
-    .filter((p) => !p.thought)
-    .map((p) => p.text ?? '')
-    .join('')
+  let last
+  for (const model of [GEMINI_MODEL, GEMINI_FALLBACK]) {
+    for (const wait of [0, 30]) {
+      await sleep(wait * 1000)
+      // Gestreamt, sonst bricht Node nach 300 s ohne erste Antwort mit "fetch failed" ab.
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: 'user', parts: [{ text }] }],
+          }),
+          signal: AbortSignal.timeout(240_000),
+        })
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}))
+          last = `Gemini ${res.status} (${model}): ${data.error?.message}`
+          console.log(last)
+          if (![429, 500, 503].includes(res.status)) throw new Error(last, { cause: 'endgueltig' })
+          continue
+        }
+        const answer = (await res.text())
+          .split('\n')
+          .filter((line) => line.startsWith('data: '))
+          .flatMap((line) => JSON.parse(line.slice(6)).candidates?.[0]?.content?.parts ?? [])
+          .filter((p) => !p.thought)
+          .map((p) => p.text ?? '')
+          .join('')
+        if (answer.trim()) {
+          usedModel = model
+          return answer
+        }
+        last = `Gemini (${model}): leere Antwort`
+        console.log(last)
+      } catch (error) {
+        if (error.cause === 'endgueltig') throw error
+        last = `Gemini (${model}): ${error.message} ${error.cause?.code ?? ''}`
+        console.log(last)
+      }
+    }
+  }
+  throw new Error(last)
 }
 
 function claude(system, text) {
@@ -50,6 +82,11 @@ function claude(system, text) {
 }
 
 async function main() {
+  // Nach einem CI-Lauf fehlt die Nummer gelegentlich, dann über den Commit suchen.
+  const PR =
+    process.env.PR ||
+    (await gh(`commits/${HEAD_SHA}/pulls`)).find((p) => p.state === 'open' && p.base.ref === 'main')?.number
+  if (!PR) return console.log('Kein offener Pull Request zu diesem Lauf.')
   const pr = await gh(`pulls/${PR}`)
   if (pr.head.repo?.full_name !== REPO) throw new Error('Pull Request aus einem Fork: kein automatisches Review')
 
@@ -99,7 +136,7 @@ async function main() {
     body: {
       commit_id: pr.head.sha,
       event: 'COMMENT',
-      body: `## Review von ${reviewer}\n\n${report}${missing}\n\n<sub>Automatisch, Stand ${pr.head.sha.slice(0, 7)}. Keine Freigabe.</sub>`,
+      body: `## Review von ${reviewer}\n\n${report}${missing}\n\n<sub>Automatisch, Stand ${pr.head.sha.slice(0, 7)}, Modell ${usedModel}. Keine Freigabe.</sub>`,
     },
   })
   console.log(`Review von ${reviewer} gepostet.`)

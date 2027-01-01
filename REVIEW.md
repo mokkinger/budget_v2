@@ -4,7 +4,7 @@ Anleitung für den Reviewer. Das ist der Agent, der nicht gebaut hat.
 
 ## Automatischer Lauf
 
-Bei jedem Pull Request gegen `main` startet `.github/workflows/review.yml` den anderen Agenten. Er sieht nur Diff und geänderte Dateien, hat keine Werkzeuge und postet direkt als Kommentar. Er gibt nie frei. Die Punkte unter "Rolle" und "Ergebnis" zum Terminal gelten für das Review von Hand.
+Nach grüner CI eines Pull Requests gegen `main` startet `.github/workflows/review.yml` den anderen Agenten. Er sieht nur Diff und geänderte Dateien, hat keine Werkzeuge und postet direkt als Kommentar. Er gibt nie frei. Die Punkte unter "Rolle" und "Ergebnis" zum Terminal gelten für das Review von Hand.
 
 ## Rolle
 
