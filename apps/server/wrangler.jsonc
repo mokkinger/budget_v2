@@ -1,0 +1,9 @@
+{
+  "name": "budget-v2-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Nur lokal. Echte Datenbanken folgen mit der Testumgebung (ERL-151).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "budget-v2-local", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ]
+}

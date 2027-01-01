@@ -2,7 +2,7 @@
 
 Eine offene Familienbudget-App, bei der der Betreiber keine Finanzdaten lesen kann.
 
-**Stand:** Konzeptphase. Hier gibt es noch keine lauffähige App.
+**Stand:** Fundament. Es gibt ein Gerüst, noch keine Funktion.
 
 Das Projekt ist nicht kommerziell. Es soll zeigen, wie man mit KI-Agenten eine App sauber entwickelt, prüft und betreibt. Es gibt keinen zugesicherten Support.
 
@@ -22,3 +22,14 @@ Das Projekt ist nicht kommerziell. Es soll zeigen, wie man mit KI-Agenten eine A
 ## Lizenz
 
 Noch keine. Bis eine gesetzt ist, sind alle Rechte vorbehalten.
+
+## Lokal starten
+
+Braucht Node ab 22.19 und pnpm.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Die Seite läuft auf http://localhost:5173, der Server auf Port 8787. Prüfen: `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e` (einmalig vorher `pnpm exec playwright install chromium`).
