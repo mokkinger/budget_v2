@@ -1,6 +1,6 @@
 # Review
 
-Anleitung für den Reviewer. Zurzeit ist das Gemini.
+Anleitung für den Reviewer. Das ist der Agent, der nicht gebaut hat.
 
 ## Rolle
 
