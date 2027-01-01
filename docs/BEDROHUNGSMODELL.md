@@ -33,8 +33,8 @@ Dazu gehört offen gesagt:
 | Nr. | Risiko | Massnahme | Stand |
 | --- | --- | --- | --- |
 | 1 | Ein Agent oder eine gekaperte Sitzung bringt Code nach Produktion, den Mark nicht freigegeben hat | Admin-Ausnahme abschalten, Agenten ohne Marks Anmeldung, Freigabe nur mit zweitem Faktor | **offen** (ERL-175). Heute nur eine Regel |
-| 2 | Agenten im Chat erreichen über den Cloudflare-Anschluss die Produktion samt Datenbank | Produktion in ein eigenes Cloudflare-Konto, das mit keinem Agenten verbunden ist | **offen**, vor den ersten echten Daten |
-| 3 | Marks GitHub- oder Cloudflare-Konto wird übernommen | Passkey oder Sicherheitsschlüssel als zweiter Faktor, Wiederherstellungscodes offline | **nicht geprüft** |
+| 2 | Ein Agent mit Zugang zu Cloudflare löscht, verändert oder rollt in der Produktion etwas ohne Auftrag aus | Produktion nur auf ausdrückliche Freigabe, Datenbank nicht anfassen, Sicherung (Nr. 10) | **bewusst getragen** (Mark, 1.1.2027): Wer baut, hat Zugang. Die Verschlüsselung schützt den Inhalt in der Datenbank, nicht vor Löschen |
+| 3 | Marks GitHub- oder Cloudflare-Konto wird übernommen | zweiter Faktor, Wiederherstellungscodes offline | zweiter Faktor aktiv (Angabe Mark, 1.1.2027) |
 | 4 | Schadcode im Browser (fremdes Paket, eingeschleuster Text) | CSP ohne fremde Skripte, wenige Pakete, Lockfile, CodeQL, Dependabot | teilweise. CSP und monatliche Updates stehen, Dependabot-Sicherheitsupdates sind aus |
 | 5 | Ein fremder Beitrag im offenen Repo schmuggelt Code ein | Freigabe durch Mark, Prüfungen ohne Schlüssel, keine Self-hosted Runner | steht, mit Lücke aus Nr. 1 |
 | 6 | Fehler in der Verschlüsselung | nur WebCrypto und geprüfte Bibliotheken, Test "Server bekommt nie Klartext", externe Sicht vor 1.0 | offen (ERL-177). Die externe Sicht ist nicht geklärt, Budget dafür gibt es keines |
@@ -64,7 +64,7 @@ Bei Verdacht sofort widerrufen, dann ersetzen. Ein fester Erneuerungsrhythmus is
 
 ## Vor dem ersten fremden Haushalt
 
-1. Risiken 1 bis 3 geschlossen.
+1. Risiko 1 geschlossen, Risiko 10 mit geübtem Rückspielen.
 2. Eigene, neutrale Domain. Passkeys hängen an ihr.
 3. Verschlüsselung gebaut, mit Tests, und von jemandem angesehen, der sie nicht geschrieben hat.
 4. Datenschutzerklärung und Ablauf bei einer Datenpanne. Mit der gehosteten Instanz ist Mark verantwortlich. Das gehört von einer Fachperson geprüft.
