@@ -20,8 +20,8 @@ describe('GET /api/health', () => {
 })
 
 describe('GET /api/env', () => {
-  it('nennt die Umgebung', async () => {
-    const res = await app.request('/api/env', {}, { ENVIRONMENT: 'test' })
-    expect(await res.json()).toEqual({ environment: 'test' })
+  it('nennt Umgebung und Version', async () => {
+    const res = await app.request('/api/env', {}, { ENVIRONMENT: 'test', VERSION: 'abc' })
+    expect(await res.json()).toEqual({ environment: 'test', version: 'abc' })
   })
 })

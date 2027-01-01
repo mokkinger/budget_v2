@@ -21,8 +21,8 @@
     },
     "production": {
       "name": "budget-v2",
-      // Bleibt unerreichbar, bis der Weg nach Produktion steht (ERL-152).
-      "workers_dev": false,
+      // workers.dev, bis eine eigene Domain steht.
+      "workers_dev": true,
       "preview_urls": false,
       "vars": { "ENVIRONMENT": "production" },
       "assets": { "directory": "../web/dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },

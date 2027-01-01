@@ -2,8 +2,8 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  # deploy.yml ruft diese Prüfungen vor jedem Ausrollen auf.
+  workflow_call:
 
 permissions:
   contents: read
