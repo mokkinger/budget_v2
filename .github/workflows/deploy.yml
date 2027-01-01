@@ -1,0 +1,90 @@
+name: Ausrollen
+
+on:
+  # Jeder Merge nach main geht auf Test.
+  push:
+    branches: [main]
+  # Produktion: von Hand auf main gestartet, nach Freigabe. So kommt der Workflow immer von main.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versionsnummer, zum Beispiel v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ausrollen-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  vorpruefung:
+    name: Vorprüfung
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Release prüfen
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Nur von main."; exit 1; }
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version muss wie v0.1.0 aussehen."; exit 1; }
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then echo "Version gibt es schon."; exit 1; fi
+          # Nach Produktion geht nur, was gerade auf Test läuft.
+          bash scripts/smoke.sh https://budget-v2-test.mark-burow.workers.dev test "$GITHUB_SHA"
+
+  pruefen:
+    name: Prüfen
+    needs: vorpruefung
+    uses: ./.github/workflows/ci.yml
+
+  ausrollen:
+    name: Ausrollen
+    needs: pruefen
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'test' }}
+    env:
+      TARGET: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'test' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # Hier läuft kein Build und kein Installationsskript, weil in diesem Job der Token liegt.
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter @budget/server...
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: apps/web/dist
+      - name: Ausrollen
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 0f69e388e3a6ad10860d047611ba34cd
+        run: pnpm --filter @budget/server exec wrangler deploy --env "$TARGET" --var "VERSION:$GITHUB_SHA"
+      - name: Funktionstest
+        run: |
+          url="https://budget-v2-test.mark-burow.workers.dev"
+          if [ "$TARGET" = "production" ]; then url="https://budget-v2.mark-burow.workers.dev"; fi
+          bash scripts/smoke.sh "$url" "$TARGET" "$GITHUB_SHA"
+
+  release:
+    name: Release anlegen
+    if: github.event_name == 'workflow_dispatch'
+    needs: ausrollen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
