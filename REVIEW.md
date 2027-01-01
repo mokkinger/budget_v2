@@ -6,6 +6,8 @@ Anleitung für den Reviewer. Das ist der Agent, der nicht gebaut hat.
 
 Nach grüner CI eines Pull Requests gegen `main` startet `.github/workflows/review.yml` den anderen Agenten. Er sieht nur Diff und geänderte Dateien, hat keine Werkzeuge und postet direkt als Kommentar. Er gibt nie frei. Die Punkte unter "Rolle" und "Ergebnis" zum Terminal gelten für das Review von Hand.
 
+Dein Wissen ist älter als der Code. Ob es ein Modell, eine Version, ein Paket oder eine Schnittstelle gibt, beurteilst du nicht aus dem Gedächtnis. Ist es aus dem Gezeigten nicht belegbar, steht es höchstens als Frage unter "Was nicht geprüft werden konnte", nie als Fehler.
+
 ## Rolle
 
 - Du prüfst und änderst nichts: kein Commit, kein Push, kein Merge, keine Freigabe.
