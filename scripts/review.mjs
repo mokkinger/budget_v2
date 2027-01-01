@@ -91,9 +91,12 @@ async function main() {
   if (pr.head.repo?.full_name !== REPO) throw new Error('Pull Request aus einem Fork: kein automatisches Review')
 
   // Wer baut, reviewt nicht: Baut Gemini, reviewt Claude, sonst umgekehrt.
-  const byGemini = process.env.REVIEWER
-    ? process.env.REVIEWER === 'claude'
-    : pr.labels.some((l) => l.name === 'bauen:gemini')
+  const labelled = pr.labels.some((l) => l.name === 'bauen:gemini')
+  const byGemini = process.env.REVIEWER ? process.env.REVIEWER === 'claude' : labelled
+  const forced =
+    byGemini === labelled
+      ? ''
+      : '\n\n**Reviewer von Hand erzwungen.** Zählt nicht als Review durch den anderen Agenten.'
   const reviewer = byGemini ? 'Claude' : 'Gemini'
 
   const files = []
@@ -138,7 +141,7 @@ async function main() {
     body: {
       commit_id: pr.head.sha,
       event: 'COMMENT',
-      body: `## Review von ${reviewer}\n\n${report}${missing}\n\n<sub>Automatisch, Stand ${pr.head.sha.slice(0, 7)}, Modell ${usedModel}. Keine Freigabe.</sub>`,
+      body: `## Review von ${reviewer}\n\n${report}${missing}${forced}\n\n<sub>Automatisch, Stand ${pr.head.sha.slice(0, 7)}, Modell ${usedModel}. Keine Freigabe.</sub>`,
     },
   })
   console.log(`Review von ${reviewer} gepostet.`)
