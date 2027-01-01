@@ -13,7 +13,7 @@ Mark stellt in Linear ein Ticket auf "Good to build". Ein Agent baut auf GitHub,
 3. **Start:** Linear meldet die Statusänderung sofort an einen kleinen Cloudflare Worker, der den GitHub-Workflow startet. Der Workflow prüft den Status selbst in Linear. Blockierte Tickets bleiben liegen. Das Ticket geht auf "In Progress".
 4. **Bauen:** Der Agent arbeitet auf dem Stand von `main` und liefert nur eine Änderungsdatei. Dieser Job darf nicht ins Repo schreiben.
 5. **Veröffentlichen:** Ein Job ohne KI legt Branch und Pull Request unter der Bot-Identität an. CI läuft.
-6. **Review:** Der Workflow startet von `main` aus, nur so erreicht er die Schlüssel. Der andere Agent liest den Diff ohne Vorgeschichte. Er führt keinen Code aus dem Pull Request aus, seine Regeln kommen von `main`.
+6. **Review:** Der Workflow startet nach grüner CI und läuft von `main` aus, nur so erreicht er die Schlüssel. Der andere Agent liest den Diff ohne Vorgeschichte. Er führt keinen Code aus dem Pull Request aus, seine Regeln kommen von `main`.
 7. Funde gehen an den Bauer zurück, höchstens zwei Runden. Danach entscheidet Mark.
 8. **Vorschau**, falls gewünscht: erst nach dem Review, nur mit Testdaten.
 9. Ticket auf "In Review". Mark gibt frei und mergt. Test rollt automatisch aus, Produktion bleibt ein eigener Start mit Freigabe.

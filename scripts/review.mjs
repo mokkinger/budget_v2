@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const { REPO, PR, READ_TOKEN, POST_TOKEN, GEMINI_API_KEY } = process.env
+const { REPO, HEAD_SHA, READ_TOKEN, POST_TOKEN, GEMINI_API_KEY } = process.env
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
 const GEMINI_FALLBACK = 'gemini-3.6-flash'
 const LIMIT = 300_000
@@ -82,6 +82,11 @@ function claude(system, text) {
 }
 
 async function main() {
+  // Nach einem CI-Lauf fehlt die Nummer gelegentlich, dann über den Commit suchen.
+  const PR =
+    process.env.PR ||
+    (await gh(`commits/${HEAD_SHA}/pulls`)).find((p) => p.state === 'open' && p.base.ref === 'main')?.number
+  if (!PR) return console.log('Kein offener Pull Request zu diesem Lauf.')
   const pr = await gh(`pulls/${PR}`)
   if (pr.head.repo?.full_name !== REPO) throw new Error('Pull Request aus einem Fork: kein automatisches Review')
 

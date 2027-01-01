@@ -1,11 +1,12 @@
 name: Review
 
-# pull_request_target: Der Workflow und das Skript kommen immer von main,
+# workflow_run: Startet nach der CI eines Pull Requests. Workflow und Skript kommen immer von main,
 # nur so erreicht der Lauf die Schlüssel. Code aus dem Pull Request wird nie ausgeführt.
+# (pull_request_target ist in öffentlichen Repos seit dem 2.12.2026 standardmässig gesperrt.)
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr:
@@ -17,16 +18,18 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: review-${{ github.event.pull_request.number || inputs.pr }}
+  group: review-${{ github.event.workflow_run.head_branch || inputs.pr }}
   cancel-in-progress: true
 
 jobs:
   review:
     name: Review durch den anderen Agenten
-    # Nie für Forks.
+    # Nur nach grüner CI, nie für Forks.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -39,8 +42,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - if: contains(github.event.pull_request.labels.*.name, 'bauen:gemini') || github.event_name == 'workflow_dispatch'
-        run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: bot
         with:
@@ -50,7 +52,8 @@ jobs:
       - run: node scripts/review.mjs
         env:
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number || inputs.pr }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           READ_TOKEN: ${{ github.token }}
           POST_TOKEN: ${{ steps.bot.outputs.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
