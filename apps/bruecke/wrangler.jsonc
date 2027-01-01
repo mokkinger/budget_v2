@@ -1,0 +1,13 @@
+{
+  "name": "budget-v2-bruecke",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Keine Geheimnisse. LINEAR_WEBHOOK_SECRET, GITHUB_APP_ID und GITHUB_APP_PRIVATE_KEY liegen als Secrets bei Cloudflare.
+  "vars": {
+    "REPO": "mokkinger/budget_v2",
+    "WORKFLOW": "build.yml",
+    "GOOD_TO_BUILD_STATE_ID": "4797b527-bd30-4f59-857a-737196f1409a"
+  }
+}
