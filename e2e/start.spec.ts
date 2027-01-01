@@ -17,3 +17,15 @@ for (const [environment, banners] of [['test', 1], ['production', 0]] as const) 
     await expect(page.getByRole('complementary', { name: 'Umgebung' })).toHaveCount(banners)
   })
 }
+
+test('Seite läuft unter der Content-Security-Policy', async ({ page }) => {
+  const blocked: string[] = []
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) blocked.push(message.text())
+  })
+  await page.route('**/api/env', (route) => route.fulfill({ json: { environment: 'test' } }))
+  const response = await page.goto('/')
+  expect(response?.headers()['content-security-policy']).toContain("default-src 'self'")
+  await expect(page.getByRole('complementary', { name: 'Umgebung' })).toHaveCSS('background-color', 'rgb(122, 31, 0)')
+  expect(blocked).toEqual([])
+})
