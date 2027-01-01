@@ -10,21 +10,13 @@ Secrets gehören je Worker einzeln gesetzt (`wrangler secret put <NAME> --env <t
 
 Die Testumgebung ist öffentlich. Dort werden nur erfundene Daten verwendet.
 
-## Einmalig: Datenbanken anlegen
+## Datenbanken
 
-Die Jurisdiktion EU lässt sich nur beim Anlegen wählen und danach nicht ändern.
-
-```bash
-pnpm --filter @budget/server exec wrangler login
-pnpm --filter @budget/server exec wrangler d1 create budget-v2-test --jurisdiction=eu
-pnpm --filter @budget/server exec wrangler d1 create budget-v2-prod --jurisdiction=eu
-```
-
-Die ausgegebenen IDs in `apps/server/wrangler.jsonc` eintragen. Sie sind keine Geheimnisse.
+`budget-v2-test` und `budget-v2-prod` wurden am 1.1.2027 mit Jurisdiktion EU angelegt. Die IDs stehen in `apps/server/wrangler.jsonc` und sind keine Geheimnisse. Die Jurisdiktion lässt sich nachträglich nicht ändern. Eine Ersatzdatenbank wird mit `wrangler d1 create <name> --jurisdiction=eu` angelegt.
 
 ## Test ausrollen
 
-Von Hand, bis ERL-152 das beim Merge übernimmt:
+Von Hand, bis ERL-152 das beim Merge übernimmt. Beim ersten Mal vorher anmelden mit `pnpm --filter @budget/server exec wrangler login`.
 
 ```bash
 pnpm deploy:test
