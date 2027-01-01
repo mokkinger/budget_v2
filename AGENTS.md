@@ -16,8 +16,10 @@ Gilt für jeden Agenten in diesem Repo. `CLAUDE.md` verweist hierher. Fehlt eine
 | Rolle | Wer | Darf nicht |
 | --- | --- | --- |
 | Maintainer | Mensch, entscheidet und gibt frei | |
-| Entwickler | Claude | sich selbst reviewen oder freigeben |
-| Reviewer | Gemini, nach `REVIEW.md` | Code ändern, mergen, freigeben |
+| Bauer | Claude oder Gemini, je Ticket | sich selbst reviewen oder freigeben |
+| Reviewer | der andere der beiden, nach `REVIEW.md` | Code ändern, mergen, freigeben |
+
+Der Maintainer setzt in Linear "Good to build". Claude setzt den Status nur, wenn der Maintainer im Chat für das genannte Ticket ja sagt.
 
 ## Lead
 
