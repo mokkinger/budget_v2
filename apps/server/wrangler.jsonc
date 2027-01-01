@@ -2,8 +2,33 @@
   "name": "budget-v2-server",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  // Nur lokal. Echte Datenbanken folgen mit der Testumgebung (ERL-151).
+  // Oberste Ebene ist nur lokal. Test und Produktion sind getrennte Worker mit eigenen Datenbanken.
   "d1_databases": [
     { "binding": "DB", "database_name": "budget-v2-local", "database_id": "00000000-0000-0000-0000-000000000000" }
-  ]
+  ],
+  "vars": { "ENVIRONMENT": "local" },
+  "env": {
+    "test": {
+      "name": "budget-v2-test",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": { "ENVIRONMENT": "test" },
+      "assets": { "directory": "../web/dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+      // Datenbank mit Jurisdiktion EU anlegen, dann hier die ID eintragen (docs/UMGEBUNGEN.md).
+      "d1_databases": [
+        { "binding": "DB", "database_name": "budget-v2-test", "database_id": "00000000-0000-0000-0000-000000000001" }
+      ]
+    },
+    "production": {
+      "name": "budget-v2",
+      // Bleibt unerreichbar, bis der Weg nach Produktion steht (ERL-152).
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": { "ENVIRONMENT": "production" },
+      "assets": { "directory": "../web/dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "budget-v2-prod", "database_id": "00000000-0000-0000-0000-000000000002" }
+      ]
+    }
+  }
 }

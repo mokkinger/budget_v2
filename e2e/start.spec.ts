@@ -7,3 +7,13 @@ test('Startseite lädt und ist barrierefrei', async ({ page }) => {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(result.violations).toEqual([])
 })
+
+for (const [environment, banners] of [['test', 1], ['production', 0]] as const) {
+  test(`Test-Kennzeichnung in der Umgebung ${environment}`, async ({ page }) => {
+    await page.route('**/api/env', (route) => route.fulfill({ json: { environment } }))
+    const answered = page.waitForResponse('**/api/env')
+    await page.goto('/')
+    await answered
+    await expect(page.getByRole('complementary', { name: 'Umgebung' })).toHaveCount(banners)
+  })
+}
