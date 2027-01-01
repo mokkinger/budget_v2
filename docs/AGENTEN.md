@@ -1,6 +1,8 @@
 # Agenten auf GitHub: Entwurf
 
-Tickets: ERL-187 (Automatik), ERL-175 (Identität und Schutz). Stand: 1.1.2027, noch nichts davon gebaut.
+Tickets: ERL-187 (Automatik), ERL-175 (Identität und Schutz). Stand: 1.1.2027. Stufen 1 und 2 laufen. Stufe 3 ist als erster Teil gebaut: Brücke und `build.yml`, Bauer ist nur Claude, eine Runde. Offen: Gemini als Bauer, zweite Runde nach Review-Funden, Ausrollen des Workers über die Pipeline.
+
+Der Auftrag liegt für einen Tag als Datei am Lauf. Das Repo ist öffentlich, also gehört in Tickets von Budget v2 nichts Vertrauliches.
 
 ## Ziel
 
