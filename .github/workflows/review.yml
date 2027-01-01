@@ -12,6 +12,10 @@ on:
       pr:
         description: Nummer des Pull Requests
         required: true
+      reviewer:
+        description: Reviewer erzwingen (leer = wer nicht gebaut hat)
+        type: choice
+        options: ['', claude, gemini]
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
         env:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.workflow_run.pull_requests[0].number || inputs.pr }}
+          REVIEWER: ${{ inputs.reviewer }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           READ_TOKEN: ${{ github.token }}
           POST_TOKEN: ${{ steps.bot.outputs.token }}

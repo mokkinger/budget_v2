@@ -91,7 +91,9 @@ async function main() {
   if (pr.head.repo?.full_name !== REPO) throw new Error('Pull Request aus einem Fork: kein automatisches Review')
 
   // Wer baut, reviewt nicht: Baut Gemini, reviewt Claude, sonst umgekehrt.
-  const byGemini = pr.labels.some((l) => l.name === 'bauen:gemini')
+  const byGemini = process.env.REVIEWER
+    ? process.env.REVIEWER === 'claude'
+    : pr.labels.some((l) => l.name === 'bauen:gemini')
   const reviewer = byGemini ? 'Claude' : 'Gemini'
 
   const files = []
