@@ -8,6 +8,13 @@ test('Startseite lädt und ist barrierefrei', async ({ page }) => {
   expect(result.violations).toEqual([])
 })
 
+test('Startseite verlinkt den Quellcode', async ({ page }) => {
+  await page.goto('/')
+  const link = page.getByRole('link', { name: 'Quellcode auf GitHub' })
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href', 'https://github.com/mokkinger/budget_v2')
+})
+
 for (const [environment, banners] of [['test', 1], ['production', 0]] as const) {
   test(`Test-Kennzeichnung in der Umgebung ${environment}`, async ({ page }) => {
     await page.route('**/api/env', (route) => route.fulfill({ json: { environment } }))
