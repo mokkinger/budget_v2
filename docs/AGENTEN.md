@@ -13,7 +13,7 @@ Mark stellt in Linear ein Ticket auf "Good to build". Ein Agent baut auf GitHub,
 3. **Abholen:** Ein GitHub-Workflow fragt Linear alle 15 Minuten ab. Sofort geht es mit "Run workflow". Blockierte Tickets bleiben liegen. Das Ticket geht auf "In Progress".
 4. **Bauen:** Der Agent arbeitet auf dem Stand von `main` und liefert nur eine Änderungsdatei. Dieser Job darf nicht ins Repo schreiben.
 5. **Veröffentlichen:** Ein Job ohne KI legt Branch und Pull Request unter der Bot-Identität an. CI läuft.
-6. **Review:** Der andere Agent liest den Diff ohne Vorgeschichte. Er führt keinen Code aus dem Pull Request aus, seine Regeln kommen von `main`.
+6. **Review:** Der Workflow startet von `main` aus, nur so erreicht er die Schlüssel. Der andere Agent liest den Diff ohne Vorgeschichte. Er führt keinen Code aus dem Pull Request aus, seine Regeln kommen von `main`.
 7. Funde gehen an den Bauer zurück, höchstens zwei Runden. Danach entscheidet Mark.
 8. **Vorschau**, falls gewünscht: erst nach dem Review, nur mit Testdaten.
 9. Ticket auf "In Review". Mark gibt frei und mergt. Test rollt automatisch aus, Produktion bleibt ein eigener Start mit Freigabe.
@@ -32,7 +32,7 @@ GitHub schaltet geplante Läufe in öffentlichen Repos ab, wenn 60 Tage nichts p
 
 - Eine eigene **GitHub-App** für die Agenten. Rechte: Inhalte und Pull Requests schreiben. Keine Administration, keine Workflow-Dateien.
 - `CODEOWNERS`: alles gehört Mark. Regelsatz `main`: eine Freigabe, vom Code Owner, neue Commits heben sie auf. So zählt die Zustimmung eines Agenten nicht.
-- Marks eigene Pull Requests (auch aus Claude-Sitzungen und vom Mac) kann er nicht selbst freigeben. Dafür: Ausnahme für Administratoren, **nur über Pull Requests**.
+- Marks eigene Pull Requests (auch aus Claude-Sitzungen und vom Mac) kann er nicht selbst freigeben. Dafür zwei Regelsätze: Der für die Freigabe erlaubt Administratoren eine Ausnahme **nur über Pull Requests**. Der für die CI-Prüfungen hat keine Ausnahme.
 - Alle Schlüssel liegen in einem Environment `agenten`, nur für `main`. Nur Marks Repo, nie Forks.
 - `AGENTS.md`: Rollen nach Aufgabe (Bauer, Reviewer) statt nach Anbieter.
 - Not-Aus: Workflow im Reiter "Actions" deaktivieren.
